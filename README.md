@@ -8,26 +8,26 @@
 
 ## Run
 
-Python 3.11 or newer; standard library only. There are no dependencies or assets to install.
+Node.js 22; standard library only. There are no dependencies or assets to install. The root `main.ts` uses JavaScript-compatible syntax and runs directly with Node.
 
 ```sh
-python3 -P -s main.py
+node main.ts
 ```
 
 The default destination is `/output/entry.png`. To choose a writable local destination:
 
 ```sh
-MAKEFUN_OUTPUT_DIR=./output python3 -P -s main.py
+MAKEFUN_OUTPUT_DIR=./output node main.ts
 ```
 
-The program creates the destination directory if necessary and leaves `entry.png` readable with mode 0644. It works from any current working directory. It draws an RGB buffer at 1920 × 1920, reduces it to **960 × 960**, and encodes a complete RGB PNG with `struct` and `zlib`. The image is deterministically rendered with no network, fonts, external assets, clock, or randomness. The verified output is **37,124 bytes**, well below the 1,048,576-byte cap enforced by the program.
+The program creates the destination directory recursively if necessary and leaves `entry.png` readable with mode 0644. It works from any current working directory. It draws an RGB buffer at 1920 × 1920, reduces it to **960 × 960**, and encodes a complete RGB PNG with Node buffers, its own CRC32 implementation, and `zlib.deflateSync`. The image is deterministically rendered with no network, fonts, external assets, clock, or randomness. The verified output is **37,104 bytes**, below the 1,048,576-byte cap enforced by the program.
 
-Two runs from `/` with `python3 -P -s` and separate output directories produced byte-identical images. Independent PNG decoding checked chunk CRCs, complete decompression, dimensions, and permissions. Both runs finished in under six seconds locally, using about 35 MB peak RSS on Python 3.12.3. The full image and an actual 192 × 192 thumbnail were inspected. The pinned Python 3.13 Docker sandbox was not available locally.
+Two runs on **Node 22.23.5**, from `/` and into separate temporary output directories, produced byte-identical PNGs. Independent decoding verified every chunk CRC, complete decompression, dimensions, and file permissions. Both runs finished in about two seconds, with 103,604 KiB peak child RSS. New directories were mode 0755 and the output file was mode 0644 even with umask 0077. All **921,600 pixels** match the original composition exactly. The full image and an actual 192 × 192 thumbnail were inspected.
 
 Output SHA-256:
 
 ```text
-10e61107a6b55be2bd261154867f5accd8048082eaba883aa9f37adcf3724afb
+e2c70b33498256f2d47bbb6ccf25619f1453ade40fe93cc9faedaf193f9e4917
 ```
 
 Research and the eight-candidate comparison are in [RESEARCH.md](RESEARCH.md). Licensed under [MIT](LICENSE).

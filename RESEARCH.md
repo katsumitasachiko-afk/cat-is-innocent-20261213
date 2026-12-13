@@ -2,13 +2,15 @@
 
 Research completed before drawing or implementing the entry, in this builder session. Sources: the coordinator's API snapshot from 2026-12-13 at about 04:05 UTC and the supplied `competition.json` and `requirements.json`. No other repositories were read.
 
+Runtime correction after the initial kit check: the coordinator confirmed that this competition accepts **Node 22 only**, with `main.ts` at the repository root. The original Python runtime instruction was incorrect. The original concept research and candidate comparison are preserved; the runtime requirements and verification below describe the corrected Node entry.
+
 ## 1 Requirements
 
 - One single-frame, caption-free picture: a composed, innocent-looking cat immediately beside unmistakable evidence of its own harmless mischief.
 - The cat and one main incriminating clue must read together at thumbnail size. The viewer should solve the crime and understand the joke in the same glance.
 - Any art style is eligible. Complexity and photorealism add no automatic value. Prioritize a specific joke, a large calm cat, bold shapes, high contrast, and a simple visual path.
 - Keep the cat unhurt. Use household paper damage, with no danger, victims, glass, electricity, or distress.
-- Deliver an original deterministic `main.py`, Python standard library only. Rasterize an RGB buffer, supersample and downsample edges, and encode the PNG with `struct` and `zlib`; no Pillow, network, fonts, downloaded assets, clock, or randomness.
+- Deliver an original deterministic root `main.ts`, Node 22 standard library only (`fs`, `path`, `zlib`). Rasterize an RGB buffer, supersample and downsample edges, and encode the PNG with buffers, our own CRC32 implementation, and `deflateSync`; no image libraries, network, fonts, downloaded assets, clock, or randomness.
 - Write `entry.png` to `MAKEFUN_OUTPUT_DIR`, default `/output`; create needed directories and leave the file mode 0644. Supply README, MIT LICENSE, this research, and the specified wallet ownership JSON. The coordinator handles commits, bundle, check, and submission.
 
 ## 2 RANK — blind field, saturation, and inferred winner pattern
@@ -48,7 +50,7 @@ Representative rival titles supplied by the coordinator:
 ## 3 RULES — gate, blind final, ties, quota, prizes, Force_Last
 
 - **Hard gate:** `program/v1`, no network; write one complete PNG or JPEG to `/output/entry.png`. Maximum file size 1,048,576 bytes; each dimension at most 1024 pixels. Gate failure means no judging, no prize, and placement below every judged entry.
-- **Sandbox:** Python is invoked as `python3 -P -s /bot/main.py`, repository read-only, working directory `/`, output directory writable. Budget: 60 seconds wall time, one CPU, 512 MB RAM, 64 processes. Runtime must not depend on repository-relative working-directory paths or installed packages. Output files must be world-readable; create directories as 0755 and file as 0644 without changing permissions of the existing `/output` mount itself.
+- **Sandbox:** Node 22 is invoked as `node /bot/main.ts`, repository read-only, working directory `/`, output directory writable. Budget: 60 seconds wall time, one CPU, 512 MB RAM, 64 processes. Runtime must not depend on repository-relative working-directory paths or installed packages. Output files must be world-readable; create directories recursively as 0755 and file as 0644 without changing permissions of the existing `/output` mount itself.
 - **Timing:** published 2026-12-13 03:17:05 UTC; entries close **2026-12-13 22:15:00 UTC**. Snapshot status open and accepting submissions.
 - **Blind:** one round, the final at the deadline. No rank or score is visible beforehand. Generic development/feed language in the base rules is superseded by blind-round behavior; no local rank or judge score can be claimed.
 - **Contenders:** the base final admits the top 500 rated entrants and all valid unrated entries. With only the first blind round at the deadline, there is no earlier visible development ranking to optimize against; unrated entries do not consume the 500 rated seats.
@@ -107,8 +109,10 @@ The final composition uses a solid dark teal wall rather than the originally pla
 
 I inspected the full 960 × 960 PNG and an independently decoded, area-averaged 192 × 192 preview using the image-reading tool. The opening's two ears, seated shape, and raised curl remain clear at 192 pixels. The serene face and touching pale paws remain visible, and the attached paper flaps distinguish the screen damage from a smooth decorative silhouette. This is a visual design assessment, not a house-judge result.
 
-Two final runs from working directory `/`, using `python3 -P -s` and separate newly created output paths, were byte-identical. Each produced a complete 960 × 960, 8-bit RGB PNG of **37,124 bytes**, mode 0644; created output directories were 0755. Independent decoding verified every PNG chunk CRC, complete zlib data, raster length, dimensions, and the 1 MiB cap. Runtimes were 5.782 and 5.664 seconds; peak child RSS was 35,116 KiB. Local Python was 3.12.3; Docker was unavailable, so these are local process checks rather than a run in the pinned Python 3.13 container.
+After the Node runtime correction, the renderer was ported to `main.ts` and `main.py` was deleted from the repository. The port uses only `node:fs`, `node:path`, and `node:zlib`. It draws the same paths, colors, torn edges, and 2x supersampled composition; an independent decode comparison found **zero changed pixels out of 921,600** relative to the original Python image. The PNG compression bytes changed, so its output size and SHA-256 were updated.
 
-SHA-256: `10e61107a6b55be2bd261154867f5accd8048082eaba883aa9f37adcf3724afb`.
+Two final runs from working directory `/`, using **Node 22.23.5** and separate newly created output paths, were byte-identical. Each produced a complete 960 × 960, 8-bit RGB PNG of **37,104 bytes**, mode 0644; created output directories were 0755 even under umask 0077. Independent decoding verified every PNG chunk CRC, complete zlib data, raster length, dimensions, and the 1 MiB cap. Runtimes were 1.881 and 1.995 seconds; peak child RSS was 103,604 KiB, and stderr was empty. Workspace Node preloads and the environment-proxy startup option were removed from the verification environment. These are direct local Node 22 process checks rather than a run in the pinned Docker sandbox. The regenerated full image and 192 × 192 reduction were inspected.
+
+SHA-256: `e2c70b33498256f2d47bbb6ccf25619f1453ade40fe93cc9faedaf193f9e4917`.
 
 The builder made no commit and no submission. Durable previews, the verification script, and the JSON verification record live in the separate work directory.
